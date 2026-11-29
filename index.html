@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Feliz cumpleaños, Natasha 🌌</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- FontAwesome CDN for Icons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #030014;
+            font-family: 'Poppins', sans-serif;
+            color: #ffffff;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .font-cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+        /* Premium Glassmorphism visual style */
+        .glass-panel {
+            background: rgba(15, 10, 30, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(255, 183, 0, 0.18), inset 0 0 15px rgba(255, 215, 0, 0.08);
+        }
+        .glow-title {
+            text-shadow: 0 0 12px rgba(255, 223, 0, 0.9), 0 0 25px rgba(255, 180, 0, 0.6), 0 0 40px rgba(255, 140, 0, 0.4);
+        }
+        .glow-btn {
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.35);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .glow-btn:hover {
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            transform: translateY(-2px) scale(1.03);
+        }
+        .glow-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        /* Floating Card Animation */
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(0.8deg); }
+        }
+        .animate-float {
+            animation: floatCard 5s ease-in-out infinite;
+        }
+        /* Pulse Sparkle */
+        @keyframes pulseSparkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .animate-sparkle {
+            animation: pulseSparkle 2.5s ease-in-out infinite;
+        }
+        /* Sparkle effect on click */
+        .click-sparkle {
+            position: absolute;
+            pointer-events: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffd700;
+            box-shadow: 0 0 10px #ffd700, 0 0 20px #ff8c00;
+            animation: popAndFade 0.8s ease-out forwards;
+            z-index: 50;
+        }
+        @keyframes popAndFade {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+        }
+
+        /* Palabras pequeñas siguiendo una espiral, como los brazos de la galaxia */
+        .spiral-words {
+            position: absolute;
+            inset: 50% auto auto 50%;
+            width: min(94vw, 900px);
+            height: min(88vh, 760px);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            animation: spiralDrift 90s linear infinite;
+        }
+        .spiral-word {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            color: rgba(255, 226, 130, 0.92);
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(11px, 1.35vw, 15px);
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            text-shadow: 0 0 7px rgba(255, 215, 0, 0.8), 0 0 14px rgba(255, 160, 0, 0.4);
+            animation: wordTwinkle 3.8s ease-in-out infinite alternate;
+        }
+        .s1  { transform: translate(-50%,-50%) translate(12px,-18px); }
+        .s2  { transform: translate(-50%,-50%) translate(54px,-42px); }
+        .s3  { transform: translate(-50%,-50%) translate(100px,-20px); }
+        .s4  { transform: translate(-50%,-50%) translate(142px,28px); }
+        .s5  { transform: translate(-50%,-50%) translate(170px,88px); }
+        .s6  { transform: translate(-50%,-50%) translate(142px,150px); }
+        .s7  { transform: translate(-50%,-50%) translate(76px,196px); }
+        .s8  { transform: translate(-50%,-50%) translate(-5px,210px); }
+        .s9  { transform: translate(-50%,-50%) translate(-92px,190px); }
+        .s10 { transform: translate(-50%,-50%) translate(-166px,142px); }
+        .s11 { transform: translate(-50%,-50%) translate(-206px,72px); }
+        .s12 { transform: translate(-50%,-50%) translate(-202px,-12px); }
+        .s13 { transform: translate(-50%,-50%) translate(-156px,-92px); }
+        .s14 { transform: translate(-50%,-50%) translate(-86px,-150px); }
+        .s15 { transform: translate(-50%,-50%) translate(2px,-174px); }
+        .s16 { transform: translate(-50%,-50%) translate(88px,-150px); }
+        .s17 { transform: translate(-50%,-50%) translate(150px,-100px); }
+        .s18 { transform: translate(-50%,-50%) translate(208px,-34px); }
+        @keyframes spiralDrift {
+            from { rotate: 0deg; }
+            to { rotate: 360deg; }
+        }
+        @keyframes wordTwinkle {
+            from { opacity: 0.58; }
+            to { opacity: 1; }
+        }
+        #finalScene.text-fade-out {
+            opacity: 0 !important;
+            transition: opacity 2.6s ease-in-out !important;
+        }
+        @media (max-width: 600px) {
+            .spiral-words { transform: translate(-50%, -50%) scale(0.68); }
+            .spiral-word { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- UI Container over 3D Canvas -->
+    <div id="uiContainer" class="relative z-10 w-full h-full flex flex-col justify-between p-4 md:p-6 pointer-events-none">
+        
+        <!-- Header Controls -->
+        <header class="flex justify-between items-center w-full max-w-5xl mx-auto pointer-events-auto">
+            <div class="glass-panel px-4 py-2 rounded-full flex items-center gap-2.5">
+                <i class="fas fa-sparkles text-yellow-400 animate-sparkle"></i>
+                <span class="text-xs md:text-sm font-medium tracking-wide text-yellow-100">Un pequeño universo para ti 🌌</span>
+            </div>
+
+            <!-- Sound Controller -->
+            <button id="musicToggleBtn" class="glass-panel glow-btn px-4 py-2 rounded-full flex items-center gap-2.5 text-yellow-300 font-semibold text-xs md:text-sm pointer-events-auto cursor-pointer">
+                <i id="musicIcon" class="fas fa-music text-yellow-400"></i>
+                <span id="musicText">Reproducir música</span>
+            </button>
+        </header>
+
+        <!-- Dynamic Message Cards Container -->
+        <main class="w-full max-w-xl mx-auto my-auto py-4 flex flex-col items-center gap-5 pointer-events-auto">
+            
+            <!-- Card 1: Felicidades -->
+            <div id="card1" class="glass-panel rounded-3xl p-6 md:p-8 text-center w-full animate-float transform transition-all duration-700 border-yellow-400/40">
+                <div class="inline-block px-3 py-1 bg-yellow-500/20 rounded-full text-yellow-300 text-xs tracking-widest uppercase mb-2 font-semibold">
+                    ✨ Un mensaje para ti ✨
+                </div>
+                <h1 class="text-yellow-300 text-4xl md:text-6xl font-cursive glow-title my-2">
+                    Feliz cumpleaños, Natasha ✨
+                </h1>
+                <p class="text-yellow-100/90 text-sm md:text-base font-light leading-relaxed max-w-md mx-auto">
+                    Que hoy esté lleno de sonrisas, momentos bonitos y razones para sentirte especial. Te mereces un día tan lindo como tú.
+                </p>
+            </div>
+
+            <!-- Grid Cards: T.Q.M & Que pases buen día -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                <!-- Card 2 -->
+                <div id="card2" class="glass-panel rounded-2xl p-5 text-center animate-float transform transition-all duration-700 border-yellow-400/30" style="animation-delay: 1.2s;">
+                    <div class="text-yellow-300 text-3xl md:text-4xl font-cursive glow-title mb-1">
+                        Me alegra conocerte 💛
+                    </div>
+                    <p class="text-yellow-100/80 text-xs md:text-sm font-light">
+                        Tienes una forma muy bonita de hacer especiales los pequeños momentos.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div id="card3" class="glass-panel rounded-2xl p-5 text-center animate-float transform transition-all duration-700 border-yellow-400/30" style="animation-delay: 2.4s;">
+                    <div class="text-yellow-300 text-3xl md:text-4xl font-cursive glow-title mb-1">
+                        Sonríe mucho hoy 🌻
+                    </div>
+                    <p class="text-yellow-100/80 text-xs md:text-sm font-light">
+                        Ojalá este nuevo año te regale aventuras, tranquilidad y muchísimas alegrías.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons Row -->
+            <div class="flex flex-wrap justify-center gap-3 w-full pt-2">
+                <!-- Flower Explosion Button -->
+                <button id="flowerBurstBtn" class="glass-panel glow-btn px-6 py-3 rounded-full text-yellow-300 font-semibold text-xs md:text-sm flex items-center gap-2 bg-yellow-500/10 hover:bg-yellow-500/25 active:scale-95 cursor-pointer">
+                    <i class="fas fa-sun text-yellow-400 text-base"></i>
+                    <span>¡Un poco de magia! 🌻</span>
+                </button>
+
+                <!-- Fade into the galaxy dedication -->
+                <button id="galaxyModeBtn" class="glass-panel glow-btn px-6 py-3 rounded-full text-yellow-200 font-medium text-xs md:text-sm flex items-center gap-2 bg-indigo-600/20 hover:bg-indigo-600/30 active:scale-95 cursor-pointer">
+                    <i class="fas fa-star text-yellow-300"></i>
+                    <span>Ver nuestra galaxia ✨</span>
+                </button>
+
+                <!-- Full Dedication Modal Toggle Button -->
+                <button id="openModalBtn" class="glass-panel glow-btn px-6 py-3 rounded-full text-yellow-200 font-medium text-xs md:text-sm flex items-center gap-2 bg-purple-600/20 hover:bg-purple-600/30 active:scale-95 cursor-pointer">
+                    <i class="fas fa-envelope-open-text text-purple-300"></i>
+                    <span>Leer mi mensaje</span>
+                </button>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center text-yellow-200/60 text-xs font-light pointer-events-auto pb-1">
+            Un universo de buenos deseos para ti, Natasha 💛
+        </footer>
+    </div>
+
+    <!-- Audio local: seasons.mp3 debe permanecer junto a este HTML. -->
+    <audio id="musicPlayer" src="./seasons.mp3" preload="none" loop></audio>
+
+    <!-- Final galaxy dedication: appears after the cards fade away -->
+    <section id="finalScene" class="fixed inset-0 z-20 flex items-center justify-center text-center px-5 opacity-0 pointer-events-none transition-opacity duration-1000">
+        <div class="relative w-full max-w-3xl">
+            <p class="text-yellow-200/90 text-xs md:text-sm tracking-[0.35em] uppercase mb-4">Un universo para ti</p>
+            <h2 class="font-cursive glow-title text-yellow-200 text-5xl sm:text-6xl md:text-8xl leading-tight">
+                Feliz cumpleaños
+            </h2>
+            <h3 class="font-cursive glow-title text-yellow-300 text-5xl sm:text-6xl md:text-8xl mt-1">
+                Natasha ✨
+            </h3>
+            <p class="text-yellow-300/90 text-sm md:text-base mt-5 font-light glow-title">
+                Que nunca se apaguen tu luz y tus ganas de sonreír.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- Dedication Letter Modal Overlay -->
+    <div id="dedicationModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-500">
+        <div class="glass-panel rounded-3xl p-6 md:p-8 max-w-lg w-full border-yellow-400/50 transform scale-95 transition-transform duration-500 relative flex flex-col gap-4 text-center">
+            
+            <button id="closeModalBtn" class="absolute top-4 right-4 text-yellow-300 hover:text-white text-xl w-8 h-8 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="text-yellow-400 text-4xl font-cursive glow-title mt-2">
+                Para Natasha 🌻
+            </div>
+
+            <div class="text-yellow-100/90 text-sm md:text-base leading-relaxed space-y-3 font-light my-2 max-h-[60vh] overflow-y-auto px-2">
+                <p>
+                    ¡Feliz cumpleaños, Natasha! Hoy quería regalarte un pequeño detalle, porque me hace ilusión que tengas un día muy bonito.
+                </p>
+                <p>
+                    Espero que este nuevo año de vida venga lleno de momentos que te hagan sonreír, sueños que se cumplan y personas que te quieran bonito. Sigue siendo esa persona tan especial que eres.
+                </p>
+                <p class="font-medium text-yellow-300 text-lg font-cursive">
+                    Me alegra haberte conocido. Que la vida te sorprenda con cosas preciosas. ¡Disfruta muchísimo tu día! 💛
+                </p>
+            </div>
+
+            <button id="closeModalConfirmBtn" class="glass-panel glow-btn w-full py-3 rounded-full text-yellow-300 font-semibold text-sm bg-yellow-500/20 hover:bg-yellow-500/35 transition-all mt-2">
+                Con mucho cariño ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- 3D Canvas element -->
+    <canvas id="galaxyCanvas"></canvas>
+
+    <script>
+        /* -------------------------------------------------------------
+           1. BACKGROUND MUSIC — local MP3 (no YouTube / Spotify)
+           ------------------------------------------------------------- */
+        const musicToggleBtn = document.getElementById('musicToggleBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        const musicText = document.getElementById('musicText');
+        const musicPlayer = document.getElementById('musicPlayer');
+
+        function updateMusicButton(playing) {
+            musicIcon.className = playing
+                ? 'fas fa-volume-up text-yellow-400'
+                : 'fas fa-music text-yellow-400';
+            musicText.textContent = playing ? 'Pausar música' : 'Reproducir música';
+            musicToggleBtn.setAttribute('aria-label', playing ? 'Pausar música' : 'Reproducir música');
+        }
+
+        // The MP3 must be uploaded beside index.html with this exact filename.
+        musicPlayer.addEventListener('error', () => {
+            const code = musicPlayer.error ? musicPlayer.error.code : 0;
+            musicText.textContent = code === 4
+                ? 'Formato de audio no compatible'
+                : 'No se encontró seasons.mp3';
+            console.error('Error de audio:', {
+                code,
+                source: musicPlayer.currentSrc,
+                networkState: musicPlayer.networkState,
+                readyState: musicPlayer.readyState
+            });
+        });
+
+        musicPlayer.addEventListener('waiting', () => {
+            musicText.textContent = 'Cargando música...';
+        });
+        musicPlayer.addEventListener('playing', () => updateMusicButton(true));
+        musicPlayer.addEventListener('ended', () => updateMusicButton(false));
+        musicPlayer.addEventListener('pause', () => updateMusicButton(false));
+
+        musicToggleBtn.addEventListener('click', async () => {
+            if (!musicPlayer.paused) {
+                musicPlayer.pause();
+                updateMusicButton(false);
+                return;
+            }
+
+            musicText.textContent = 'Cargando música...';
+            try {
+                await musicPlayer.play();
+                updateMusicButton(true);
+            } catch (error) {
+                musicText.textContent = error.name === 'NotAllowedError'
+                    ? 'Permite el audio en Chrome'
+                    : 'Error al cargar música';
+                console.error('No se pudo reproducir seasons.mp3:', error, {
+                    source: musicPlayer.currentSrc,
+                    networkState: musicPlayer.networkState,
+                    readyState: musicPlayer.readyState
+                });
+            }
+        });
+
+        /* -------------------------------------------------------------
+           2. THREE.JS 3D SCENE - GALAXY & SUNFLOWERS
+           ------------------------------------------------------------- */
+        const canvas = document.getElementById('galaxyCanvas');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030014, 0.012);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 10, 28);
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xfff0aa, 0.7);
+        scene.add(ambientLight);
+
+        const centerLight = new THREE.PointLight(0xffd700, 2.5, 60);
+        centerLight.position.set(0, 0, 0);
+        scene.add(centerLight);
+
+        const purpleLight = new THREE.PointLight(0x8a2be2, 2, 50);
+        purpleLight.position.set(15, 8, -15);
+        scene.add(purpleLight);
+
+        /* --- PARTICLES NEBULA GALAXY --- */
+        const particleCount = 7500;
+        const particleGeo = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        const colorGold = new THREE.Color(0xffd700);
+        const colorYellow = new THREE.Color(0xffea00);
+        const colorOrange = new THREE.Color(0xff7700);
+        const colorPurple = new THREE.Color(0x9400d3);
+
+        for (let i = 0; i < particleCount; i++) {
+            // Spiral arms calculation
+            const radius = Math.random() * 22 + 0.5;
+            const spinAngle = radius * 0.75;
+            const branchAngle = ((i % 3) * 2 * Math.PI) / 3;
+
+            const randomX = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 0.6;
+            const randomY = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 0.6;
+            const randomZ = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 0.6;
+
+            const x = Math.cos(spinAngle + branchAngle) * radius + randomX;
+            const y = randomY * (22 - radius) * 0.12;
+            const z = Math.sin(spinAngle + branchAngle) * radius + randomZ;
+
+            positions[i * 3] = x;
+            positions[i * 3 + 1] = y;
+            positions[i * 3 + 2] = z;
+
+            // Color gradient palette
+            const mixedColor = colorGold.clone();
+            const rand = Math.random();
+            if (rand < 0.45) {
+                mixedColor.lerp(colorYellow, Math.random());
+            } else if (rand < 0.75) {
+                mixedColor.lerp(colorOrange, Math.random());
+            } else {
+                mixedColor.lerp(colorPurple, Math.random());
+            }
+
+            colors[i * 3] = mixedColor.r;
+            colors[i * 3 + 1] = mixedColor.g;
+            colors[i * 3 + 2] = mixedColor.b;
+        }
+
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const particleMat = new THREE.PointsMaterial({
+            size: 0.18,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85,
+            blending: THREE.AdditiveBlending
+        });
+
+        const starGalaxy = new THREE.Points(particleGeo, particleMat);
+
+        // Un solo grupo mantiene las estrellas y las palabras en la misma galaxia.
+        const galaxyGroup = new THREE.Group();
+        galaxyGroup.add(starGalaxy);
+        scene.add(galaxyGroup);
+
+        // Palabras como sprites 3D: se colocan sobre los brazos espirales y
+        // heredan exactamente la rotación de la galaxia (no flotan por separado).
+        const galaxyTextGroup = new THREE.Group();
+        galaxyGroup.add(galaxyTextGroup);
+        const galaxyWords = [
+            'Dulzura', 'Alegría', 'Bonita', 'Magia', 'Sonrisas', 'Especial',
+            'Encanto', 'Luz', 'Sueños', 'Maravillosa', 'Brillante', 'Única',
+            'Ternura', 'Felicidad', 'Inolvidable', 'Florecer', 'Preciosa', 'Tu sonrisa'
+        ];
+        const wordColors = ['#ffe6a1', '#ffd978', '#fff0c2'];
+        galaxyWords.forEach((word, index) => {
+            const canvasText = document.createElement('canvas');
+            canvasText.width = 512;
+            canvasText.height = 128;
+            const ctx = canvasText.getContext('2d');
+            ctx.clearRect(0, 0, canvasText.width, canvasText.height);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'italic 54px Georgia, serif';
+            ctx.shadowColor = 'rgba(255, 190, 60, 0.9)';
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = wordColors[index % wordColors.length];
+            ctx.fillText(word, 256, 64);
+
+            const texture = new THREE.CanvasTexture(canvasText);
+            texture.needsUpdate = true;
+            const material = new THREE.SpriteMaterial({
+                map: texture, transparent: true, depthWrite: false,
+                opacity: 0.88, blending: THREE.AdditiveBlending
+            });
+            const sprite = new THREE.Sprite(material);
+            const radius = 5.5 + (index % 6) * 2.35;
+            const arm = Math.floor(index / 6);
+            const angle = radius * 0.75 + arm * (Math.PI * 2 / 3) + (index % 2 ? 0.12 : -0.12);
+            sprite.position.set(
+                Math.cos(angle) * radius,
+                ((index % 3) - 1) * 0.22,
+                Math.sin(angle) * radius
+            );
+            const width = 1.35 + Math.min(word.length, 12) * 0.055;
+            sprite.scale.set(width, 0.34, 1);
+            galaxyTextGroup.add(sprite);
+        });
+
+        /* --- 3D SUNFLOWERS / YELLOW FLOWERS CREATION --- */
+        function create3DSunflower() {
+            const flowerGroup = new THREE.Group();
+
+            // Center Disc (Seeds)
+            const centerGeo = new THREE.CylinderGeometry(0.7, 0.7, 0.2, 20);
+            const centerMat = new THREE.MeshStandardMaterial({ 
+                color: 0x3d1e03, 
+                roughness: 0.9,
+                metalness: 0.1
+            });
+            const centerMesh = new THREE.Mesh(centerGeo, centerMat);
+            centerMesh.rotation.x = Math.PI / 2;
+            flowerGroup.add(centerMesh);
+
+            // Petals
+            const petalCount = 18;
+            const petalGeo = new THREE.ConeGeometry(0.28, 1.4, 8);
+            const petalMat = new THREE.MeshStandardMaterial({ 
+                color: 0xffd700, 
+                roughness: 0.3,
+                emissive: 0xff8c00,
+                emissiveIntensity: 0.25
+            });
+
+            for (let i = 0; i < petalCount; i++) {
+                const angle = (i / petalCount) * Math.PI * 2;
+                const petal = new THREE.Mesh(petalGeo, petalMat);
+                
+                petal.position.x = Math.cos(angle) * 0.9;
+                petal.position.y = Math.sin(angle) * 0.9;
+                petal.rotation.z = angle - Math.PI / 2;
+                petal.rotation.x = Math.PI / 2;
+                
+                flowerGroup.add(petal);
+            }
+
+            return flowerGroup;
+        }
+
+        const flowersGroup = new THREE.Group();
+
+        // Central Giant Flower
+        const centralSunflower = create3DSunflower();
+        centralSunflower.scale.set(2.6, 2.6, 2.6);
+        centralSunflower.position.set(0, 0, 0);
+        flowersGroup.add(centralSunflower);
+
+        // Orbiting Flowers
+        const floatingFlowers = [];
+        const flowerCount = 14;
+
+        for (let i = 0; i < flowerCount; i++) {
+            const flower = create3DSunflower();
+            const scale = 0.5 + Math.random() * 0.7;
+            flower.scale.set(scale, scale, scale);
+
+            const angle = (i / flowerCount) * Math.PI * 2;
+            const dist = 7 + Math.random() * 9;
+            const height = (Math.random() - 0.5) * 8;
+
+            flower.position.set(Math.cos(angle) * dist, height, Math.sin(angle) * dist);
+
+            floatingFlowers.push({
+                mesh: flower,
+                angle: angle,
+                dist: dist,
+                speed: 0.003 + Math.random() * 0.004,
+                rotSpeed: 0.01 + Math.random() * 0.02,
+                vOffset: Math.random() * Math.PI * 2
+            });
+
+            flowersGroup.add(flower);
+        }
+
+        scene.add(flowersGroup);
+
+        /* --- TULIPANES 3D: acompañan a los girasoles originales --- */
+        function create3DTulip() {
+            const tulip = new THREE.Group();
+
+            const stemMat = new THREE.MeshStandardMaterial({ color: 0x397a3d, roughness: 0.8 });
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x4d9b50, roughness: 0.7 });
+            const petalMat = new THREE.MeshStandardMaterial({
+                color: 0xff6b9a, roughness: 0.38,
+                emissive: 0x7a163c, emissiveIntensity: 0.12
+            });
+
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 2.2, 8), stemMat);
+            stem.position.y = -0.95;
+            tulip.add(stem);
+
+            const leafGeo = new THREE.SphereGeometry(0.55, 10, 8);
+            const leaf1 = new THREE.Mesh(leafGeo, leafMat);
+            leaf1.scale.set(0.22, 0.85, 0.12);
+            leaf1.position.set(-0.28, -0.85, 0);
+            leaf1.rotation.z = -0.55;
+            tulip.add(leaf1);
+
+            const leaf2 = new THREE.Mesh(leafGeo, leafMat);
+            leaf2.scale.set(0.2, 0.72, 0.12);
+            leaf2.position.set(0.27, -1.2, 0);
+            leaf2.rotation.z = 0.55;
+            tulip.add(leaf2);
+
+            // Cinco pétalos redondeados forman la copa del tulipán.
+            for (let i = 0; i < 5; i++) {
+                const angle = (i / 5) * Math.PI * 2;
+                const petal = new THREE.Mesh(new THREE.SphereGeometry(0.48, 12, 10), petalMat);
+                petal.scale.set(0.62, 1.0, 0.42);
+                petal.position.set(Math.cos(angle) * 0.27, 0.28, Math.sin(angle) * 0.27);
+                petal.rotation.z = Math.cos(angle) * 0.22;
+                tulip.add(petal);
+            }
+            return tulip;
+        }
+
+        const tulipGroup = new THREE.Group();
+        const floatingTulips = [];
+        const tulipColors = [0xff6b9a, 0xffb6c9, 0xffd166, 0xc69cff, 0xff8a65];
+        for (let i = 0; i < 11; i++) {
+            const tulip = create3DTulip();
+            const scale = 0.65 + Math.random() * 0.35;
+            tulip.scale.setScalar(scale);
+            // Variar el color de los pétalos sin alterar el modelo.
+            tulip.children.forEach(part => {
+                if (part.material && part.material.color && part.geometry.type === "SphereGeometry" && part.position.y > 0) {
+                    part.material = part.material.clone();
+                    part.material.color.setHex(tulipColors[i % tulipColors.length]);
+                }
+            });
+            const angle = (i / 11) * Math.PI * 2;
+            const dist = 9 + Math.random() * 8;
+            tulip.position.set(Math.cos(angle) * dist, (Math.random() - 0.5) * 7, Math.sin(angle) * dist);
+            floatingTulips.push({
+                mesh: tulip, angle, dist,
+                speed: 0.002 + Math.random() * 0.0025,
+                vOffset: Math.random() * Math.PI * 2
+            });
+            tulipGroup.add(tulip);
+        }
+        scene.add(tulipGroup);
+
+        /* --- BURST FLOWER PARTICLES SYSTEM --- */
+        const burstParticles = [];
+        const flowerBurstBtn = document.getElementById('flowerBurstBtn');
+
+        flowerBurstBtn.addEventListener('click', (e) => {
+            for (let i = 0; i < 22; i++) {
+                const f = create3DSunflower();
+                f.scale.set(0.35, 0.35, 0.35);
+                f.position.set(0, 0, 0);
+
+                const velocity = new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.5,
+                    (Math.random() - 0.3) * 0.5,
+                    (Math.random() - 0.5) * 0.5
+                );
+
+                scene.add(f);
+                burstParticles.push({
+                    mesh: f,
+                    vel: velocity,
+                    life: 1.0
+                });
+            }
+
+            // Click sparkles
+            createClickSparkles(e.clientX, e.clientY);
+        });
+
+        /* --- SPARKLE EFFECT ON CLICK / TOUCH --- */
+        function createClickSparkles(x, y) {
+            for (let i = 0; i < 12; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'click-sparkle';
+                sparkle.style.left = `${x}px`;
+                sparkle.style.top = `${y}px`;
+                
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 30 + Math.random() * 60;
+                const dx = Math.cos(angle) * dist;
+                const dy = Math.sin(angle) * dist;
+
+                sparkle.style.setProperty('--dx', `${dx}px`);
+                sparkle.style.setProperty('--dy', `${dy}px`);
+
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 800);
+            }
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target.closest('button') || e.target.closest('#dedicationModal')) return;
+            createClickSparkles(e.clientX, e.clientY);
+        });
+
+        /* --- TOUCH & MOUSE INTERACTION / ORBIT CONTROLS --- */
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+        let targetRotationX = 0;
+        let targetRotationY = 0;
+
+        function onPointerDown(e) {
+            isDragging = true;
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            previousMousePosition = { x: clientX, y: clientY };
+        }
+
+        function onPointerMove(e) {
+            if (!isDragging) return;
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+
+            if (clientX && clientY) {
+                const deltaX = clientX - previousMousePosition.x;
+                const deltaY = clientY - previousMousePosition.y;
+
+                targetRotationY += deltaX * 0.005;
+                targetRotationX += deltaY * 0.005;
+
+                // Clamp vertical angle
+                targetRotationX = Math.max(-Math.PI / 3, Math.min(Math.PI / 3, targetRotationX));
+
+                previousMousePosition = { x: clientX, y: clientY };
+            }
+        }
+
+        function onPointerUp() {
+            isDragging = false;
+        }
+
+        window.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        window.addEventListener('touchstart', onPointerDown, { passive: true });
+        window.addEventListener('touchmove', onPointerMove, { passive: true });
+        window.addEventListener('touchend', onPointerUp);
+
+        /* --- DEDICATION MODAL TOGGLE --- */
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const closeModalConfirmBtn = document.getElementById('closeModalConfirmBtn');
+        const modal = document.getElementById('dedicationModal');
+
+        function toggleModal(show) {
+            if (show) {
+                modal.classList.remove('pointer-events-none');
+                modal.classList.remove('opacity-0');
+                modal.firstElementChild.classList.remove('scale-95');
+                modal.firstElementChild.classList.add('scale-100');
+            } else {
+                modal.classList.add('opacity-0');
+                modal.classList.add('pointer-events-none');
+                modal.firstElementChild.classList.remove('scale-100');
+                modal.firstElementChild.classList.add('scale-95');
+            }
+        }
+
+        openModalBtn.addEventListener('click', () => toggleModal(true));
+        closeModalBtn.addEventListener('click', () => toggleModal(false));
+        closeModalConfirmBtn.addEventListener('click', () => toggleModal(false));
+
+        /* --- FADE TO THE GALAXY DEDICATION --- */
+        const galaxyModeBtn = document.getElementById('galaxyModeBtn');
+        const uiContainer = document.getElementById('uiContainer');
+        const finalScene = document.getElementById('finalScene');
+        let galaxyModeActive = false;
+        let galaxyEntryTime = null;
+        let textFadeStarted = false;
+        let textFadeStartTime = null;
+        const textFadeDuration = 2.6;
+        const transitionBursts = [];
+
+        function launchTransitionPulses() {
+            // Ondas expansivas doradas: dan la sensación de pequeñas supernovas.
+            const ringColors = [0xffd76a, 0xffa64d, 0xffe9a6, 0xc6a6ff];
+            for (let i = 0; i < 4; i++) {
+                const ringMaterial = new THREE.MeshBasicMaterial({
+                    color: ringColors[i], transparent: true, opacity: 0.9,
+                    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+                });
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.055, 8, 80), ringMaterial);
+                ring.rotation.x = (Math.random() - 0.5) * 0.45;
+                ring.rotation.y = (Math.random() - 0.5) * 0.45;
+                ring.position.set((Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 1.8, 1.5 - i * 0.35);
+                scene.add(ring);
+                transitionBursts.push({ mesh: ring, age: 0, duration: 2.8, kind: 'ring' });
+            }
+
+            // Destellos que salen del centro y se apagan mientras se desvanece el texto.
+            const burstCount = 110;
+            const burstPositions = new Float32Array(burstCount * 3);
+            const burstVelocities = [];
+            for (let i = 0; i < burstCount; i++) {
+                burstPositions[i * 3] = 0;
+                burstPositions[i * 3 + 1] = 0;
+                burstPositions[i * 3 + 2] = 0;
+                const direction = new THREE.Vector3(
+                    (Math.random() - 0.5) * 2,
+                    (Math.random() - 0.5) * 1.6,
+                    (Math.random() - 0.5) * 1.4
+                ).normalize();
+                burstVelocities.push(direction.multiplyScalar(0.045 + Math.random() * 0.11));
+            }
+            const burstGeometry = new THREE.BufferGeometry();
+            burstGeometry.setAttribute('position', new THREE.BufferAttribute(burstPositions, 3));
+            const burstMaterial = new THREE.PointsMaterial({
+                color: 0xffd978, size: 0.16, transparent: true, opacity: 1,
+                blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            const burst = new THREE.Points(burstGeometry, burstMaterial);
+            scene.add(burst);
+            transitionBursts.push({ mesh: burst, velocities: burstVelocities, age: 0, duration: 2.8, kind: 'particles' });
+        }
+
+        galaxyModeBtn.addEventListener('click', () => {
+            if (galaxyModeActive) return;
+            galaxyModeActive = true;
+            galaxyEntryTime = clock.getElapsedTime();
+            uiContainer.classList.add('opacity-0', 'pointer-events-none');
+            finalScene.classList.remove('opacity-0', 'pointer-events-none', 'text-fade-out');
+            finalScene.classList.add('opacity-100');
+            // Mantener visibles los girasoles y tulipanes durante toda la escena.
+            flowersGroup.visible = true;
+            tulipGroup.visible = true;
+            // Close the letter if it was open.
+            toggleModal(false);
+        });
+
+        /* -------------------------------------------------------------
+           3. MAIN ANIMATION LOOP
+           ------------------------------------------------------------- */
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const elapsedTime = clock.getElapsedTime();
+
+            // A los 15 segundos de entrar, el texto se desvanece y estallan pulsos de luz.
+            if (galaxyModeActive && galaxyEntryTime !== null && !textFadeStarted && elapsedTime - galaxyEntryTime >= 15) {
+                textFadeStarted = true;
+                textFadeStartTime = elapsedTime;
+                finalScene.classList.add('text-fade-out');
+                launchTransitionPulses();
+            }
+            if (textFadeStarted) {
+                const fadeProgress = Math.min(1, (elapsedTime - textFadeStartTime) / textFadeDuration);
+                galaxyTextGroup.children.forEach(sprite => {
+                    sprite.material.opacity = 0.88 * (1 - fadeProgress);
+                });
+                if (fadeProgress >= 1) galaxyTextGroup.visible = false;
+            }
+
+            // Animate the short supernova-like pulses during the text fade.
+            for (let i = transitionBursts.length - 1; i >= 0; i--) {
+                const effect = transitionBursts[i];
+                effect.age += 1 / 60;
+                const progress = Math.min(1, effect.age / effect.duration);
+                if (effect.kind === 'ring') {
+                    const scale = 0.35 + progress * 8.5;
+                    effect.mesh.scale.setScalar(scale);
+                    effect.mesh.material.opacity = 0.9 * (1 - progress);
+                } else if (effect.kind === 'particles') {
+                    const attr = effect.mesh.geometry.attributes.position;
+                    for (let j = 0; j < effect.velocities.length; j++) {
+                        attr.array[j * 3] += effect.velocities[j].x;
+                        attr.array[j * 3 + 1] += effect.velocities[j].y;
+                        attr.array[j * 3 + 2] += effect.velocities[j].z;
+                    }
+                    attr.needsUpdate = true;
+                    effect.mesh.material.opacity = 1 - progress;
+                }
+                if (progress >= 1) {
+                    scene.remove(effect.mesh);
+                    if (effect.mesh.geometry) effect.mesh.geometry.dispose();
+                    if (effect.mesh.material) effect.mesh.material.dispose();
+                    transitionBursts.splice(i, 1);
+                }
+            }
+
+            // Rotate main galaxy star field
+            galaxyGroup.rotation.y = elapsedTime * 0.02 + targetRotationY;
+            galaxyGroup.rotation.x = Math.sin(elapsedTime * 0.01) * 0.1 + targetRotationX;
+
+            // Rotate central flower
+            centralSunflower.rotation.z = elapsedTime * 0.25;
+            centralSunflower.rotation.y = Math.sin(elapsedTime * 0.5) * 0.2;
+
+            // Animate floating orbit sunflowers
+            floatingFlowers.forEach(item => {
+                item.angle += item.speed;
+                item.mesh.position.x = Math.cos(item.angle + targetRotationY) * item.dist;
+                item.mesh.position.z = Math.sin(item.angle + targetRotationY) * item.dist;
+                item.mesh.position.y += Math.sin(elapsedTime * 2 + item.vOffset) * 0.012;
+
+                item.mesh.rotation.z += item.rotSpeed;
+                item.mesh.rotation.y += item.rotSpeed * 0.6;
+            });
+
+            // Tulipanes flotando suavemente junto a los girasoles.
+            floatingTulips.forEach(item => {
+                item.angle += item.speed;
+                item.mesh.position.x = Math.cos(item.angle + targetRotationY) * item.dist;
+                item.mesh.position.z = Math.sin(item.angle + targetRotationY) * item.dist;
+                item.mesh.position.y += Math.sin(elapsedTime * 1.6 + item.vOffset) * 0.008;
+                item.mesh.rotation.y += 0.003;
+                item.mesh.rotation.z = Math.sin(elapsedTime + item.vOffset) * 0.08;
+            });
+
+            // Burst flower physics
+            for (let i = burstParticles.length - 1; i >= 0; i--) {
+                const p = burstParticles[i];
+                p.mesh.position.add(p.vel);
+                p.mesh.rotation.z += 0.06;
+                p.life -= 0.012;
+
+                p.mesh.scale.multiplyScalar(0.985);
+
+                if (p.life <= 0) {
+                    scene.remove(p.mesh);
+                    burstParticles.splice(i, 1);
+                }
+            }
+
+            // Smooth camera inertia
+            camera.position.x = Math.sin(targetRotationY * 0.5) * 28;
+            camera.position.z = Math.cos(targetRotationY * 0.5) * 28;
+            camera.position.y = 10 + targetRotationX * 10;
+            camera.lookAt(0, 0, 0);
+
+            renderer.render(scene, camera);
+        }
+
+        // Responsive handle
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Start animation loop on load
+        window.onload = function() {
+            animate();
+        };
+    </script>
+</body>
+</html>
